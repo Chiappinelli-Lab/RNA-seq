@@ -289,7 +289,7 @@ rule STAR:
             &> {log}
         
         # Sort the BAM file using samtools. This is necessary for Picard's CollectRnaSeqMetrics.
-        ml samtools
+        ml samtools/1.15.1
         samtools sort -o {output.sorted_bam} {output.bam}
         """
 
