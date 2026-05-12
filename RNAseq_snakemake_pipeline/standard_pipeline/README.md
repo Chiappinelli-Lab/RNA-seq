@@ -71,7 +71,7 @@ This pipeline is designed to be run on a SLURM cluster. The cluster configuratio
 4. Run the snakemake command:
 
 ```bash
-snakemake -s RNAseq.standard.Snakefile -j 100 --use-conda --conda-prefix ~/snakemake_environments --configfile RNAseq.standard.Snakemake.config.yaml --cluster-config RNAseq.standard.Snakemake.cluster.config.yaml --cluster "sbatch -o {cluster.output} -e {cluster.err} -p {cluster.p} -N {cluster.N} -J {cluster.jobName} -t {cluster.time} --mem={cluster.mem} --cpus-per-task={cluster.cpus-per-task} --mail-user={cluster.mail-user} --mail-type={cluster.mail-type}"
+snakemake -s RNAseq.standard.Snakefile -j 100 --use-conda --conda-prefix ~/snakemake_environments --configfile RNAseq.standard.Snakemake.config.yaml --cluster-config RNAseq.standard.Snakemake.cluster.config.yaml --cluster "sbatch -o {cluster.output} -e {cluster.err} -N {cluster.N} -J {cluster.jobName} -t {cluster.time} --mem={cluster.mem} --cpus-per-task={cluster.cpus-per-task} --mail-user={cluster.mail-user} --mail-type={cluster.mail-type}"
 ```
 
 Snakemake will create four tsv files located in `results/` containing the raw counts from TEtranscripts, Telescope, and TElocal. See below for the outputs corresponding to each software. A csv file containing the alignment metrics from Picard's CollectRnaSeqMetrics and STAR will also be generated in the `results/` folder. Below is a description of each output files:
