@@ -14,6 +14,7 @@ __default__:
   N: '1'
   jobName: '{rule}.{wildcards.sample}'
   time: '4:00:0'
+  cpus-per-task: '1'
   mem: '8G'
   mail-user:      # Email address for SLURM notifications
   mail-type: ALL
@@ -35,6 +36,7 @@ TrimGalore:
 STAR:
   time: '4:00:0'
   mem: '64G'
+  cpus-per-task: '16'
   jobName: '{rule}.{wildcards.sample}'
   output: outputs/{rule}/{rule}.{wildcards.sample}.%j.out
   err:    outputs/{rule}/{rule}.{wildcards.sample}.%j.err
