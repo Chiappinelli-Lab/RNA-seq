@@ -37,12 +37,13 @@ Folder structure:
 TO RUN THE PIPELINE:
 1. start a new tmux session with the command tmux new-session -s <session name>
 2. Run the following command:
-snakemake -s RNAseq.standard.Snakefile -j 100 --configfile RNAseq.standard.Snakemake.config.yaml --cluster-config RNAseq.standard.Snakemake.cluster.config.yaml --cluster "sbatch -o {cluster.output} -e {cluster.err} -p {cluster.p} -N {cluster.N} -J {cluster.jobName} -t {cluster.time} --mail-user={cluster.mail-user} --mail-type={cluster.mail-type}"
-3. Snakemake will create four count tables located in the results/ folder:
+snakemake -s RNAseq.standard.Snakefile -j 100 --configfile RNAseq.standard.Snakemake.config.yaml --cluster-config RNAseq.standard.Snakemake.cluster.config.yaml --cluster "sbatch -o {cluster.output} -e {cluster.err} -N {cluster.N} -J {cluster.jobName} -t {cluster.time} --mem={cluster.mem} --cpus-per-task={cluster.cpus-per-task} --mail-user={cluster.mail-user} --mail-type={cluster.mail-type}"
+3. Snakemake will create four count tables and an alignment summary file located in the results/ folder:
     - telescope_counts.tsv # this file is ready for input into DESeq2
     - tetranscripts_counts.tsv # this file is ready for input into DESeq2
     - telocal_counts.tsv # this file is ready for input into DESeq2
     - telocal_counts_annotated.tsv # this file contains the RepeatMasker annotations and chromosome positions
+    - alignment_summary.csv # this file contains a selection of alignment summary statistics from STAR and Picard's CollectRnaSeqMetrics
 """
 
 import os
@@ -384,27 +385,56 @@ rule alignment_summary:
         
         # Read STAR alignment stats
         star_df = pd.read_csv(input.star_multiqc, sep="\t")
-        star_cols = ["Sample", "total_reads", "uniquely_mapped", "uniquely_mapped_percent", "multimapped", "multimapped_percent"]
+        star_cols = [
+            "Sample",
+            "avg_input_read_length",
+            "avg_mapped_read_length",
+            "total_reads",
+            "uniquely_mapped",
+            "uniquely_mapped_percent",
+            "multimapped",
+            "multimapped_percent",
+            "multimapped_toomany",
+            "multimapped_toomany_percent",
+            "unmapped_mismatches_percent",
+            "unmapped_tooshort_percent",
+            "unmapped_other_percent",
+            "mismatch_rate",
+            "num_splices",
+            "num_annotated_splices"
+        ]
         star_df = star_df[star_cols]
 
         # Our data is paired-end, so we need to multiply the read counts by 2. This is because STAR counts a paired-end read as one read.
         star_df["total_reads"] = star_df["total_reads"] * 2
         star_df["uniquely_mapped"] = star_df["uniquely_mapped"] * 2
         star_df["multimapped"] = star_df["multimapped"] * 2
+        star_df["multimapped_toomany"] = star_df["multimapped_toomany"] * 2
 
         # Read Picard RNA metrics
         picard_df = pd.read_csv(input.picard_multiqc, sep="\t")
-        picard_cols = ["Sample", "PCT_RIBOSOMAL_BASES", "PCT_MRNA_BASES"]
+        picard_cols = [
+            "Sample",
+            "PF_BASES",
+            "PF_ALIGNED_BASES",
+            "PF_NOT_ALIGNED_BASES",
+            "PCT_RIBOSOMAL_BASES",
+            "PCT_CODING_BASES",
+            "PCT_UTR_BASES",
+            "PCT_INTRONIC_BASES",
+            "PCT_INTERGENIC_BASES",
+            "PCT_MRNA_BASES",
+            "PCT_USABLE_BASES",
+            "PCT_CORRECT_STRAND_READS",
+            "MEDIAN_CV_COVERAGE",
+            "MEDIAN_5PRIME_BIAS",
+            "MEDIAN_3PRIME_BIAS",
+            "MEDIAN_5PRIME_TO_3PRIME_BIAS"
+        ]
         picard_df = picard_df[picard_cols]
 
         # Remove "sorted_" prefix from sample names
         picard_df["Sample"] = picard_df["Sample"].str.replace("^sorted_", "", regex=True)
-
-        # Convert rRNA percentage from fraction to percent
-        picard_df["% rRNA"] = (picard_df["PCT_RIBOSOMAL_BASES"] * 100).round(2)
-
-        # Drop the original columns
-        picard_df.drop(columns=["PCT_RIBOSOMAL_BASES"], inplace=True)
 
         # Merge both tables
         summary_df = star_df.merge(picard_df, on="Sample", how="outer")
