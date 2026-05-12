@@ -1,4 +1,3 @@
-#type: ignore
 """
 This is a snakemake pipeline for RNA-seq analysis of repetitive element expression. This is the standard pipeline.
 
@@ -255,13 +254,14 @@ rule STAR:
     log: 
         working_dir + 'logs/star/{sample}.log'
     
+    threads: 16
+    
     params:
         outdir = working_dir + 'star/{sample}/',
         prefix = working_dir + 'star/{sample}/{sample}_',
         genome_dir = config['STAR_genomeDir'],
         gtf = config['STAR_GTF'],
         read_length = config['read_length'],
-        threads = 16,
         multimap_nmax = 100,
         winanchor_multimap = 200
         
@@ -275,7 +275,7 @@ rule STAR:
 
         # Run STAR
         STAR \
-            --runThreadN {params.threads} \
+            --runThreadN {threads} \
             --genomeDir {params.genome_dir} \
             --sjdbGTFfile {params.gtf} \
             --sjdbOverhang {params.read_length} \
