@@ -1,0 +1,20 @@
+name: telescope
+channels:
+  - bioconda
+  - defaults
+  - conda-forge
+dependencies:
+  - cython
+  - future
+  - htslib
+  - intervaltree
+  - numpy
+  - pandas
+  - pip
+  - pysam
+  - python
+  - pyyaml
+  - samtools
+  - scipy
+  - pip:
+      - https://github.com/mlbendall/telescope/archive/refs/heads/sc_remove.zip

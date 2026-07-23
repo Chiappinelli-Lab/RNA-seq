@@ -1,0 +1,29 @@
+working_dir: "/path/to/your/project/"  # absolute path to working directory. path must end with '/'
+raw_file_extension: 'fastq.gz' # fastq.gz, fq.gz, FASTQ.gz, FQ.gz, etc. (must start AFTER the first '.') Note: this pipelines assumes raw files are gzipped fastq files!
+TEtrx_strandedness: 'reverse' # 'no', 'forward', or 'reverse' Choose 'forward' for forward stranded data, 'reverse' for reverse stranded data, and 'no' for unstranded data.
+Tel_strandedness: 'RF' # 'None', 'FR', or 'RF' Choose 'FR' for forward stranded data, 'RF' for reverse stranded data, and 'None' for unstranded data.
+Picard_strandedness: 'SECOND_READ_TRANSCRIPTION_STRAND' # 'NONE', 'FIRST_READ_TRANSCRIPTION_STRAND', 'SECOND_READ_TRANSCRIPTION_STRAND' (for CollectRnaSeqMetrics). Choose 'SECOND_READ_TRANSCRIPTION_STRAND' for reverse stranded data, 'FIRST_READ_TRANSCRIPTION_STRAND' for forward stranded data, and 'NONE' for unstranded data.
+STAR_genomeDir: "/SMHS/groups/chiappinellilab/genomes/hg38/STAR.hg38.index.2.7.0e.150.v.47" # --genomeDir option in STAR command. Make sure this matches the read length
+STAR_GTF: "/SMHS/groups/chiappinellilab/genomes/hg38/gencode.annotation/gencode.v47.primary_assembly.annotation.gtf" # --sjdbGTFfile option in STAR command
+REF_FLAT: "/SMHS/groups/chiappinellilab/genomes/hg38/gencode.annotation/gencode.v21.refFlat.txt" # Path to refFlat file for Picard's CollectRnaSeqMetrics
+rRNA_interval_list: "/SMHS/groups/chiappinellilab/genomes/hg38/rRNA/gencode.v21.rRNA.interval_list" # Path to rRNA interval list for Picard's CollectRnaSeqMetrics
+TEtrx_TE: "/SMHS/groups/chiappinellilab/genomes/hg38/RepeatMasker/hg38_rmsk_TE.gtf" # --TE option in TEtranscripts command (RE annotation file path)
+Telescope_GTF: "/SMHS/groups/chiappinellilab/genomes/hg38/HERV_L1_rmsk.hg38.gtf" # telescope annotation file path
+TEloc_TE: "/SMHS/groups/chiappinellilab/genomes/hg38/RepeatMasker/rmsk_hg38_TE_local.locInd" # TElocal annotation file path
+envs:
+  fastqc: "config/envs/fastqc.yaml" # path to conda environment yaml file for FastQC
+  trimgalore: "config/envs/trimGalore.yaml" # path to conda environment yaml file for Trim Galore
+  picard: "config/envs/picard.yaml" # path to conda environment yaml file for Picard
+  telescope: "config/envs/telescope.yaml" # path to conda environment yaml file for Telescope
+  tetranscripts: "config/envs/tetranscripts.yaml" # path to conda environment yaml file for TEtranscripts
+  telocal: "config/envs/telocal.yaml" # path to conda environment yaml file for TElocal
+  combine_counts: "config/envs/combine_counts.yaml" # path to conda environment yaml file for combine_counts.py script
+  star: "config/envs/star.yaml" # path to conda environment yaml file for STAR and samtools
+  multiqc: "config/envs/multiqc.yaml" # path to conda environment yaml file for MultiQC
+TEloc_annotation: "/SMHS/groups/chiappinellilab/genomes/hg38/RepeatMasker/rmsk_hg38_TE_local_locations.locInd" # TElocal locus annotation file for combine_counts annotated output
+TEloc_dsRNA_annotation: "/SMHS/groups/chiappinellilab/genomes/hg38/TElocal_dsRNA_annotation/telocal_dsRNA_annotations.csv" # TElocal dsRNA annotation CSV for combine_counts annotated output
+SQuIRE_container: "/SMHS/groups/chiappinellilab/software/SQuIRE_0.9.9.92/squire_0.9.9.92.sif" # path to Apptainer SIF image for SQuIRE (quay.io/biocontainers/squire:0.9.9.92--pyhdfd78af_1)
+SQuIRE_genome_fasta: "/SMHS/groups/chiappinellilab/genomes/hg38/UCSC.hg38.genome/hg38.fa" # genome FASTA for building SQuIRE-compatible STAR index (chr-prefixed UCSC hg38, matches SQuIRE_rmsk and STAR_GTF naming)
+SQuIRE_rmsk: "/SMHS/groups/chiappinellilab/genomes/hg38/RepeatMasker/rmsk.hg38.noHead.fa.out" # RepeatMasker .fa.out file for squire Clean (no 3-line header)
+SQuIRE_read_length: 151 # untrimmed read length; used for --sjdbOverhang (read_length-1) and -r in squire Map/Count
+SQuIRE_strandedness: 1 # squire Count strandedness: 0=unstranded, 1=first-strand/dUTP/TruSeq (= TEtrx "reverse"), 2=second-strand

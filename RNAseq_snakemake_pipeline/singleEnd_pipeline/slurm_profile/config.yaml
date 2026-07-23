@@ -1,0 +1,45 @@
+# ============================================================
+# slurm_profile/config.yaml
+# Chiappinelli Lab — RNA-seq Pipeline SLURM Profile
+# Snakemake 8 + snakemake-executor-plugin-slurm
+# ============================================================
+# Usage: snakemake --profile slurm_profile ...
+#
+# Per-rule resources (mem, runtime, threads) are defined in
+# the Snakefile itself via resources: blocks.
+#
+# TO CONFIGURE:
+#   Set your email in slurm_extra below (one place only).
+# ============================================================
+
+executor: slurm
+slurm-logdir: "logs/slurm"  # SLURM job logs go here; plugin deletes logs for successful jobs
+jobs: 100
+use-conda: true
+use-singularity: true
+# squire_0.9.9.92.sif's coreutils `join` binary has intermittently failed inside
+# SQuIRE Count.py on this cluster; bind in a conda-forge join built for a
+# compatible glibc ABI as a defensive measure (see paired-end pipeline variant).
+singularity-args: "--bind /SMHS,/gpfs,/scratch --bind /SMHS/groups/chiappinellilab/software/coreutils_fix/bin/join:/usr/local/bin/join"
+rerun-incomplete: true
+keep-going: true
+printshellcmds: true
+show-failed-logs: true
+
+# Default SLURM parameters applied to all jobs.
+# Per-rule resources: blocks in the Snakefile override these.
+default-resources:
+  slurm_account: chiappinellilab
+  slurm_partition: cpu
+  mem_mb: 8192
+  runtime: 240
+  cpus_per_task: 1
+  slurm_jobname: "'{rule}.{wildcards.sample}'"
+  slurm_extra: "'--mail-type=ALL --mail-user=your.email@gwu.edu'"  # ← set your email here
+
+# Retry failed jobs (catches transient I/O / node failures and momentary
+# memory contention on shared nodes)
+retries: 3
+
+# Latency wait for shared filesystem
+latency-wait: 60

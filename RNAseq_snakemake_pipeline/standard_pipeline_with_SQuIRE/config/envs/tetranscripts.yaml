@@ -1,0 +1,8 @@
+name: tetranscripts
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+channel_priority: strict
+dependencies:
+  - tetranscripts=2.2.4
