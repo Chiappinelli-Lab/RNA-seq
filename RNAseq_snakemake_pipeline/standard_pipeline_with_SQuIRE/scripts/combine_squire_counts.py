@@ -17,18 +17,33 @@ def _sample_name(filepath, suffix):
     return os.path.basename(filepath)[: -len(suffix)]
 
 
-def _read_count_file(filepath):
+# Column layout of each squire Count output type, per squire's own Call.py
+# (create_TE_dict / create_subfamily_dict / create_count_dict): (has_header, id_col, count_col)
+_LAYOUT = {
+    "_TEcounts.txt":      dict(has_header=True,  id_col=3, count_col=15),  # TE_ID, tot_counts
+    "_subFcounts.txt":    dict(has_header=True,  id_col=2, count_col=6),   # Subfamily:Family:Class, tot_counts
+    "_refGenecounts.txt": dict(has_header=False, id_col=3, count_col=6),   # Gene_ID, count (no header row in this file)
+}
+
+
+def _read_count_file(filepath, suffix):
     """Return a Series (feature -> count) from a squire Count output file."""
-    df = pd.read_csv(filepath, sep="\t", comment="#", header=0, index_col=0)
-    # squire Count files have exactly one numeric column after the feature index
-    return df.iloc[:, 0]
+    layout = _LAYOUT[suffix]
+    df = pd.read_csv(
+        filepath, sep="\t", comment="#",
+        header=0 if layout["has_header"] else None,
+    )
+    series = df.iloc[:, layout["count_col"]]
+    series.index = df.iloc[:, layout["id_col"]]
+    # a feature can appear on multiple lines (e.g. multiple transcripts/strands); sum its counts
+    return series.groupby(level=0).sum()
 
 
 def _combine(file_list, suffix, output_path):
     frames = {}
     for fp in file_list:
         sample = _sample_name(fp, suffix)
-        frames[sample] = _read_count_file(fp)
+        frames[sample] = _read_count_file(fp, suffix)
     matrix = pd.DataFrame(frames).fillna(0).astype(int)
     matrix.index.name = "feature"
     matrix.to_csv(output_path, sep="\t")
